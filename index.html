@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rivo Fun Day — Las Vegas 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --lime: #C1EC4C;
+  --lime-dim: rgba(193,236,76,0.12);
+  --lime-glow: rgba(193,236,76,0.3);
+  --dark: #0D0F0E;
+  --dark2: #131613;
+  --dark-card: #171B18;
+  --dark-card-hl: #1A2019;
+  --border: rgba(255,255,255,0.06);
+  --border-lime: rgba(193,236,76,0.18);
+  --purple: #7B5EA7;
+  --purple-dim: rgba(123,94,167,0.15);
+  --pink: #E84393;
+  --orange: #FF6B3D;
+  --blue: #00C9FF;
+  --text: #F2F0EB;
+  --text-secondary: #B0ADA6;
+  --text-muted: #6B6E6C;
+  --text-dim: #464946;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════
+   PROGRESS BAR (sticky top — live mode)
+   ═══════════════════════════════════════ */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: rgba(255,255,255,0.04);
+  z-index: 100;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--lime), var(--blue));
+  width: 0%;
+  transition: width 1s ease;
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 12px var(--lime-glow);
+}
+
+/* ═══════════════════════════════════════
+   "UP NEXT" STICKY BANNER (live mode)
+   ═══════════════════════════════════════ */
+.up-next-bar {
+  position: fixed;
+  top: 3px; left: 0; right: 0;
+  background: rgba(13,15,14,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  z-index: 99;
+  display: none; /* shown in live mode */
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.up-next-bar.visible { display: flex; }
+.up-next-badge {
+  background: var(--lime);
+  color: var(--dark);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+.up-next-badge.now { background: var(--orange); color: white; }
+.up-next-text { color: var(--text-secondary); font-weight: 500; }
+.up-next-title { color: var(--text); font-weight: 700; }
+.up-next-time { color: var(--lime); font-weight: 600; font-size: 12px; }
+
+/* ═══════════════════════════════════════
+   BACKGROUND EFFECTS
+   ═══════════════════════════════════════ */
+.bg-gradient {
+  position: fixed;
+  top: -20%; left: 50%; transform: translateX(-50%);
+  width: 120%; height: 50%;
+  background: radial-gradient(ellipse, rgba(193,236,76,0.035) 0%, transparent 60%);
+  z-index: 0; pointer-events: none;
+}
+.bg-gradient-bottom {
+  position: fixed;
+  bottom: -30%; left: 50%; transform: translateX(-50%);
+  width: 100%; height: 40%;
+  background: radial-gradient(ellipse, rgba(123,94,167,0.03) 0%, transparent 60%);
+  z-index: 0; pointer-events: none;
+}
+
+/* ═══════════════════════════════════════
+   CONFETTI (entrance animation)
+   ═══════════════════════════════════════ */
+.confetti-container {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 200;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  animation: confettiFall var(--fall-dur, 3s) ease-in forwards;
+  animation-delay: var(--delay, 0s);
+  opacity: 0;
+}
+@keyframes confettiFall {
+  0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(100vh) rotate(var(--rot, 720deg)) scale(0.5); }
+}
+
+/* ═══════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════ */
+.page { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 16px; }
+
+/* ═══════════════════════════════════════
+   NAV DOTS (side)
+   ═══════════════════════════════════════ */
+.nav-dots {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nav-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+  padding: 0;
+}
+.nav-dot:hover { background: var(--text-muted); transform: scale(1.3); }
+.nav-dot.active { background: var(--lime); box-shadow: 0 0 8px var(--lime-glow); transform: scale(1.4); }
+.nav-dot.highlight { width: 10px; height: 10px; }
+
+/* ═══════════════════════════════════════
+   HERO
+   ═══════════════════════════════════════ */
+.hero {
+  text-align: center;
+  padding: 50px 20px 28px;
+  position: relative;
+}
+.rivo-logo { display: inline-block; margin-bottom: 28px; color: var(--text); }
+.rivo-logo svg { width: 68px; height: auto; }
+.hero-pill {
+  display: inline-block;
+  background: var(--lime);
+  color: var(--dark);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 5px 16px;
+  border-radius: 30px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(36px, 8vw, 60px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  margin-bottom: 10px;
+}
+.hero h1 .accent {
+  background: linear-gradient(135deg, var(--lime), #A8D940);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 15px;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+.hero-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--lime);
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.hero-date svg { width: 13px; height: 13px; }
+
+/* ═══════════════════════════════════════
+   COUNTDOWN
+   ═══════════════════════════════════════ */
+.countdown {
+  text-align: center;
+  margin: 18px 0 8px;
+}
+.countdown-label {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+.cd-row { display: flex; justify-content: center; gap: 10px; }
+.cd-box {
+  background: var(--dark-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 62px;
+  text-align: center;
+  transition: border-color 0.3s;
+}
+.cd-box:hover { border-color: var(--border-lime); }
+.cd-num {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--lime);
+  display: block;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cd-lbl {
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-top: 3px;
+  display: block;
+  font-weight: 700;
+}
+
+/* ═══════════════════════════════════════
+   HYPE POLL
+   ═══════════════════════════════════════ */
+.hype-poll {
+  background: var(--dark-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin: 28px 0 10px;
+  text-align: center;
+}
+.hype-poll h3 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.hype-poll p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.hype-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.hype-btn {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 90px;
+  color: var(--text);
+  font-family: inherit;
+}
+.hype-btn:hover { border-color: var(--border-lime); background: rgba(193,236,76,0.06); }
+.hype-btn.voted { border-color: var(--lime); background: rgba(193,236,76,0.1); }
+.hype-btn .emoji { font-size: 22px; }
+.hype-btn .label { font-size: 10px; font-weight: 600; color: var(--text-secondary); }
+.hype-btn .votes {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--lime);
+  display: none;
+}
+.hype-btn.voted .votes { display: block; }
+.hype-results-note {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 12px;
+  display: none;
+}
+
+/* ═══════════════════════════════════════
+   SECTION HEADERS
+   ═══════════════════════════════════════ */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 36px 0 16px;
+  padding: 0 4px;
+}
+.section-label .line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.section-label span {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════
+   HIGHLIGHT CARDS (the big moments)
+   ═══════════════════════════════════════ */
+.hl-card {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  transition: all 0.35s;
+}
+.hl-card:hover {
+  border-color: var(--border-lime);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+.hl-banner {
+  position: relative;
+  padding: 28px 24px 20px;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.hl-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hl-banner.desert::before {
+  background: linear-gradient(135deg, #2D1B0E 0%, #5C3310 30%, #B8651A 60%, #E89840 100%);
+}
+.hl-banner.magic::before {
+  background: linear-gradient(135deg, #1A0D2E 0%, #2D1548 30%, #5C2D91 60%, #9B59B6 100%);
+}
+.hl-banner.dinner-bg::before {
+  background: linear-gradient(135deg, #1A1008 0%, #3D2810 30%, #7B5A20 60%, #C1943C 100%);
+}
+.hl-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.6) 100%);
+  z-index: 1;
+}
+.hl-banner-content {
+  position: relative;
+  z-index: 2;
+}
+.hl-featured-badge {
+  display: inline-block;
+  background: var(--lime);
+  color: var(--dark);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+.hl-time {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.8);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.hl-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: white;
+  line-height: 1.2;
+}
+.hl-body {
+  background: var(--dark-card);
+  padding: 18px 24px;
+}
+.hl-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.hl-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: var(--lime-dim);
+  border: 1px solid var(--border-lime);
+  border-radius: 8px;
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s;
+}
+.hl-link:hover { background: rgba(193,236,76,0.22); transform: translateY(-1px); }
+.hl-link svg { width: 11px; height: 11px; }
+.hl-cal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s;
+  font-family: inherit;
+}
+.hl-cal:hover { background: rgba(255,255,255,0.08); color: var(--text-secondary); }
+.hl-cal svg { width: 11px; height: 11px; }
+
+/* Emoji reaction bar on highlight cards */
+.reactions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.reactions-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-weight: 600;
+  margin-right: 4px;
+}
+.react-btn {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+  color: var(--text);
+}
+.react-btn:hover { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); transform: scale(1.08); }
+.react-btn.active { border-color: var(--border-lime); background: var(--lime-dim); }
+.react-btn .r-emoji { font-size: 15px; }
+.react-btn .r-count { font-size: 11px; font-weight: 700; color: var(--text-muted); min-width: 8px; text-align: center; }
+.react-btn.active .r-count { color: var(--lime); }
+
+/* ═══════════════════════════════════════
+   STANDARD CARDS
+   ═══════════════════════════════════════ */
+.std-card {
+  background: var(--dark-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 8px;
+  transition: all 0.3s;
+}
+.std-card:hover {
+  border-color: var(--border-lime);
+  transform: translateX(3px);
+}
+.std-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.std-icon { font-size: 24px; flex-shrink: 0; line-height: 1; margin-top: 1px; }
+.std-meta { flex: 1; }
+.std-time {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: 2px;
+}
+.std-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.std-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-top: 6px;
+  padding-left: 36px;
+}
+.std-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0 0 36px;
+  padding: 4px 10px;
+  background: var(--lime-dim);
+  border: 1px solid rgba(193,236,76,0.15);
+  border-radius: 6px;
+  color: var(--lime);
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s;
+}
+.std-link:hover { background: rgba(193,236,76,0.2); }
+.std-link svg { width: 10px; height: 10px; }
+
+/* Dress code callout */
+.callout-dress {
+  margin: 8px 0 0 36px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--purple-dim);
+  border: 1px solid rgba(123,94,167,0.25);
+  color: #C9B1F0;
+}
+
+/* ═══════════════════════════════════════
+   CONNECTOR CARDS (transitions)
+   ═══════════════════════════════════════ */
+.connector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin: 2px 0;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.connector:hover { opacity: 0.85; }
+.connector-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+}
+.connector-line {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.connector-time {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.connector-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.connector-arrow {
+  color: var(--text-dim);
+  font-size: 10px;
+}
+
+/* ═══════════════════════════════════════
+   LIVE MODE BADGES
+   ═══════════════════════════════════════ */
+.live-badge {
+  display: none;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  animation: pulse 2s ease-in-out infinite;
+}
+.live-badge.now-badge { background: var(--orange); color: white; }
+.live-badge.next-badge { background: var(--lime); color: var(--dark); }
+.live-badge.done-badge { background: rgba(255,255,255,0.08); color: var(--text-dim); }
+.live-badge.visible { display: inline-block; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Done state for completed events */
+.event-done { opacity: 0.4; }
+.event-done:hover { opacity: 0.6; }
+.event-now { border-color: var(--orange) !important; box-shadow: 0 0 20px rgba(255,107,61,0.15) !important; }
+
+/* ═══════════════════════════════════════
+   PHOTO WALL
+   ═══════════════════════════════════════ */
+.photo-wall {
+  background: var(--dark-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin: 28px 0 12px;
+  text-align: center;
+}
+.photo-wall h3 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.photo-wall p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.photo-slot {
+  aspect-ratio: 1;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed rgba(255,255,255,0.08);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s;
+  overflow: hidden;
+  position: relative;
+}
+.photo-slot:hover { border-color: var(--border-lime); background: rgba(193,236,76,0.04); }
+.photo-slot .placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dim);
+}
+.photo-slot .placeholder svg { width: 20px; height: 20px; }
+.photo-slot .placeholder span { font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.photo-slot img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.photo-input { display: none; }
+.photo-slot .remove-btn {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.7);
+  border: none;
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.photo-slot:hover .remove-btn { display: flex; }
+
+/* ═══════════════════════════════════════
+   COMMENT WALL
+   ═══════════════════════════════════════ */
+.comment-wall {
+  background: var(--dark-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin: 12px 0;
+}
+.comment-wall h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; text-align: center; }
+.comment-wall > p { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; text-align: center; }
+.comment-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.comment-input {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.comment-input:focus { border-color: var(--border-lime); }
+.comment-input::placeholder { color: var(--text-dim); }
+.comment-send {
+  background: var(--lime);
+  color: var(--dark);
+  border: none;
+  border-radius: 10px;
+  padding: 0 16px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.comment-send:hover { filter: brightness(1.1); transform: scale(1.02); }
+.comments-list { max-height: 260px; overflow-y: auto; }
+.comment-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  animation: fadeIn 0.3s ease;
+}
+.comment-item:last-child { border-bottom: none; }
+.comment-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--lime-dim), var(--purple-dim));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.comment-body { flex: 1; }
+.comment-name { font-size: 12px; font-weight: 700; color: var(--text); }
+.comment-time-stamp { font-size: 10px; color: var(--text-dim); margin-left: 6px; font-weight: 500; }
+.comment-text { font-size: 13px; color: var(--text-secondary); margin-top: 2px; line-height: 1.5; }
+.no-comments {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════ */
+.footer {
+  text-align: center;
+  padding: 36px 20px 32px;
+}
+.footer-icon { font-size: 28px; margin-bottom: 8px; }
+.footer h3 { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+.footer p { font-size: 12px; color: var(--text-muted); max-width: 320px; margin: 0 auto; line-height: 1.6; }
+.footer-brand {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.footer-brand svg { width: 36px; height: auto; color: var(--text-dim); }
+.footer-brand span { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); }
+
+/* ═══════════════════════════════════════
+   SCROLL REVEAL
+   ═══════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════ */
+@media (max-width: 640px) {
+  .page { padding: 10px; }
+  .hero { padding: 36px 12px 20px; }
+  .nav-dots { right: 8px; gap: 5px; }
+  .nav-dot { width: 6px; height: 6px; }
+  .nav-dot.highlight { width: 8px; height: 8px; }
+  .hl-banner { padding: 20px 18px 16px; min-height: 110px; }
+  .hl-title { font-size: 18px; }
+  .hl-body { padding: 14px 18px; }
+  .std-card { padding: 14px 16px; }
+  .std-desc, .std-link, .callout-dress { padding-left: 0; margin-left: 0; }
+  .photo-grid { grid-template-columns: repeat(3, 1fr); }
+  .hype-btn { min-width: 76px; padding: 8px 10px; }
+  .hype-btn .emoji { font-size: 18px; }
+  .cd-box { min-width: 54px; padding: 8px 10px; }
+  .cd-num { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+<!-- Up Next banner -->
+<div class="up-next-bar" id="up-next-bar">
+  <span class="up-next-badge" id="up-next-badge">UP NEXT</span>
+  <span class="up-next-title" id="up-next-title"></span>
+  <span class="up-next-time" id="up-next-time"></span>
+</div>
+
+<!-- Confetti container -->
+<div class="confetti-container" id="confetti"></div>
+
+<!-- Backgrounds -->
+<div class="bg-gradient"></div>
+<div class="bg-gradient-bottom"></div>
+
+<!-- Side nav dots -->
+<nav class="nav-dots" id="nav-dots"></nav>
+
+<div class="page">
+
+  <!-- ────── HERO ────── -->
+  <div class="hero reveal" id="hero">
+    <div class="rivo-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 28" fill="currentColor">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M16.698 7.887C14.654 7.887 13.204 6.34 13.204 4.462 13.204 2.547 14.654 1 16.698 1c2.044 0 3.531 1.547 3.531 3.462 0 1.878-1.487 3.425-3.531 3.425ZM51.075 27c-6.171 0-9.962-3.94-9.962-9.354 0-5.414 3.791-9.354 9.962-9.354 6.133 0 9.925 3.94 9.925 9.354 0 5.414-3.792 9.354-9.925 9.354Zm0-4.751c2.676 0 4.275-1.915 4.275-4.603 0-2.689-1.599-4.603-4.275-4.603-2.713 0-4.275 1.914-4.275 4.603 0 2.688 1.562 4.603 4.275 4.603ZM34.124 26.521h-5.13L21.263 8.77h6.282l4.015 11.159 4.014-11.159h6.319l-7.769 17.751ZM13.873 26.521h5.65V8.77l-5.65 3.72v14.031ZM5.687 26.521H0V8.77h5.687v3.72c.632-2.652 2.751-4.014 4.944-4.014.67 0 1.041.037 1.487.147v5.23c-.669-.073-1.004-.11-1.71-.11-3.085 0-4.721 1.989-4.721 5.929v6.849Z"/>
+      </svg>
+    </div>
+    <div><div class="hero-pill">You're Invited</div></div>
+    <h1><span class="accent">Fun Day</span><br>Las Vegas</h1>
+    <div class="hero-sub">14 teammates. One epic day on the Strip.</div>
+    <div class="hero-date">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Thursday, March 26, 2026
+    </div>
+  </div>
+
+  <!-- ────── COUNTDOWN ────── -->
+  <div class="countdown reveal" id="countdown-section">
+    <div class="countdown-label">Countdown to Fun Day</div>
+    <div class="cd-row">
+      <div class="cd-box"><span class="cd-num" id="cd-d">--</span><span class="cd-lbl">Days</span></div>
+      <div class="cd-box"><span class="cd-num" id="cd-h">--</span><span class="cd-lbl">Hours</span></div>
+      <div class="cd-box"><span class="cd-num" id="cd-m">--</span><span class="cd-lbl">Min</span></div>
+      <div class="cd-box"><span class="cd-num" id="cd-s">--</span><span class="cd-lbl">Sec</span></div>
+    </div>
+  </div>
+
+  <!-- ────── HYPE POLL ────── -->
+  <div class="hype-poll reveal" id="hype-poll">
+    <h3>What are you most hyped for?</h3>
+    <p>Tap to cast your vote — see what the team's buzzing about</p>
+    <div class="hype-options" id="hype-options">
+      <button class="hype-btn" data-choice="buggies" onclick="castVote('buggies')"><span class="emoji">🏜️</span><span class="label">Dune Buggies</span><span class="votes" id="v-buggies">0</span></button>
+      <button class="hype-btn" data-choice="mastermind" onclick="castVote('mastermind')"><span class="emoji">🎩</span><span class="label">Mastermind</span><span class="votes" id="v-mastermind">0</span></button>
+      <button class="hype-btn" data-choice="dinner" onclick="castVote('dinner')"><span class="emoji">🥩</span><span class="label">Dinner</span><span class="votes" id="v-dinner">0</span></button>
+      <button class="hype-btn" data-choice="nightlife" onclick="castVote('nightlife')"><span class="emoji">🎰</span><span class="label">Late Night</span><span class="votes" id="v-nightlife">0</span></button>
+    </div>
+    <div class="hype-results-note" id="hype-note">Your vote is saved! Share this page to see the team's picks.</div>
+  </div>
+
+  <!-- ═══════ MORNING ═══════ -->
+  <div class="section-label reveal"><div class="line"></div><span>☀️ Morning</span><div class="line"></div></div>
+
+  <!-- Breakfast — Standard -->
+  <div class="std-card reveal" id="evt-breakfast" data-start="09:15" data-end="10:00">
+    <span class="live-badge now-badge" data-live="breakfast">Happening Now</span>
+    <span class="live-badge next-badge" data-live-next="breakfast">Up Next</span>
+    <span class="live-badge done-badge" data-live-done="breakfast">Done</span>
+    <div class="std-head">
+      <span class="std-icon">🌮</span>
+      <div class="std-meta">
+        <div class="std-time">9:15 — 10:00 AM</div>
+        <div class="std-title">Breakfast Burritos at Mandalay Bay</div>
+      </div>
+    </div>
+    <div class="std-desc">Fuel up at the hotel entrance. Burritos, coffee, and good vibes to kick off the day.</div>
+  </div>
+
+  <!-- ★ DUNE BUGGIES — HIGHLIGHT -->
+  <div class="hl-card reveal" id="evt-buggies" data-start="10:00" data-end="13:30">
+    <div class="hl-banner desert">
+      <div class="hl-banner-content">
+        <span class="live-badge now-badge" data-live="buggies">Happening Now</span>
+        <span class="live-badge next-badge" data-live-next="buggies">Up Next</span>
+        <span class="live-badge done-badge" data-live-done="buggies">Done</span>
+        <div class="hl-featured-badge">Highlight</div>
+        <div class="hl-time">10:00 AM Sharp — 1:30 PM</div>
+        <div class="hl-title">Dune Buggy Adventures</div>
+      </div>
+    </div>
+    <div class="hl-body">
+      <div class="hl-desc">Pick up at the Beach Access Parking Lot (lower floor) for an epic off-road ride through the Vegas desert. Sun, sand, and adrenaline — this is the one you'll be telling stories about.</div>
+      <div class="hl-actions">
+        <a href="https://www.sunbuggy.com/lasvegas" target="_blank" class="hl-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Sun Buggy Off Road
+        </a>
+      </div>
+      <div class="reactions">
+        <span class="reactions-label">React:</span>
+        <button class="react-btn" onclick="react('buggies','🔥')"><span class="r-emoji">🔥</span><span class="r-count" id="r-buggies-🔥">0</span></button>
+        <button class="react-btn" onclick="react('buggies','🤠')"><span class="r-emoji">🤠</span><span class="r-count" id="r-buggies-🤠">0</span></button>
+        <button class="react-btn" onclick="react('buggies','😍')"><span class="r-emoji">😍</span><span class="r-count" id="r-buggies-😍">0</span></button>
+        <button class="react-btn" onclick="react('buggies','💨')"><span class="r-emoji">💨</span><span class="r-count" id="r-buggies-💨">0</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Return — Connector -->
+  <div class="connector reveal" id="evt-return" data-start="13:30" data-end="13:30">
+    <div class="connector-dot"></div>
+    <div class="connector-line">
+      <span class="connector-time">1:30 PM</span>
+      <span class="connector-arrow">→</span>
+      <span class="connector-text">Drop off back at Mandalay Bay</span>
+    </div>
+  </div>
+
+  <!-- ═══════ AFTERNOON ═══════ -->
+  <div class="section-label reveal"><div class="line"></div><span>🌤️ Afternoon</span><div class="line"></div></div>
+
+  <!-- Free Time — Standard (special) -->
+  <div class="std-card reveal" id="evt-free" data-start="13:30" data-end="16:30" style="border-left: 3px solid var(--blue);">
+    <span class="live-badge now-badge" data-live="free">Happening Now</span>
+    <span class="live-badge next-badge" data-live-next="free">Up Next</span>
+    <div class="std-head">
+      <span class="std-icon">🏖️</span>
+      <div class="std-meta">
+        <div class="std-time">1:30 — 4:30 PM</div>
+        <div class="std-title">Free Time — Do You</div>
+      </div>
+    </div>
+    <div class="std-desc">Three hours to explore. Hit the pool, grab lunch, wander the casino, nap, or get some work in. Vegas is your oyster.</div>
+  </div>
+
+  <!-- Pre-show Drinks — Standard -->
+  <div class="std-card reveal" id="evt-drinks" data-start="16:30" data-end="17:30">
+    <span class="live-badge now-badge" data-live="drinks">Happening Now</span>
+    <span class="live-badge next-badge" data-live-next="drinks">Up Next</span>
+    <div class="std-head">
+      <span class="std-icon">🍸</span>
+      <div class="std-meta">
+        <div class="std-time">4:30 PM</div>
+        <div class="std-title">Pre-Show Drinks — Franklin Lounge</div>
+      </div>
+    </div>
+    <div class="std-desc">Meet at the W Hotel Lounge (next to W Hotel elevators) for craft cocktails before the show.</div>
+    <div class="callout-dress">✨ Dress to impress — this is where the evening glam begins!</div>
+    <a href="https://wlasvegas.mgmresorts.com/en/nightlife/franklin.html" target="_blank" class="std-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Franklin Lounge at W Las Vegas
+    </a>
+  </div>
+
+  <!-- Limo — Connector -->
+  <div class="connector reveal" id="evt-limo" data-start="17:30" data-end="18:00">
+    <div class="connector-dot"></div>
+    <div class="connector-line">
+      <span class="connector-time">5:30 PM</span>
+      <span class="connector-arrow">→</span>
+      <span class="connector-text">Limo takes us to Harrah's for the show</span>
+    </div>
+  </div>
+
+  <!-- ═══════ EVENING ═══════ -->
+  <div class="section-label reveal"><div class="line"></div><span>🌙 Evening</span><div class="line"></div></div>
+
+  <!-- ★ MASTERMIND — HIGHLIGHT -->
+  <div class="hl-card reveal" id="evt-mastermind" data-start="18:00" data-end="19:30">
+    <div class="hl-banner magic">
+      <div class="hl-banner-content">
+        <span class="live-badge now-badge" data-live="mastermind">Happening Now</span>
+        <span class="live-badge next-badge" data-live-next="mastermind">Up Next</span>
+        <span class="live-badge done-badge" data-live-done="mastermind">Done</span>
+        <div class="hl-featured-badge">Highlight</div>
+        <div class="hl-time">6:00 — 7:30 PM</div>
+        <div class="hl-title">Mastermind by Colin Cloud</div>
+      </div>
+    </div>
+    <div class="hl-body">
+      <div class="hl-desc">Mind-reading, magic, and deduction in an intimate cabaret setting at Harrah's. Colin Cloud has been called the real-life Sherlock Holmes — prepare to have your mind blown.</div>
+      <div class="hl-actions">
+        <a href="https://www.caesars.com/harrahs-las-vegas/shows/colin-cloud" target="_blank" class="hl-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Mastermind Show
+        </a>
+      </div>
+      <div class="reactions">
+        <span class="reactions-label">React:</span>
+        <button class="react-btn" onclick="react('mastermind','🤯')"><span class="r-emoji">🤯</span><span class="r-count" id="r-mastermind-🤯">0</span></button>
+        <button class="react-btn" onclick="react('mastermind','🎩')"><span class="r-emoji">🎩</span><span class="r-count" id="r-mastermind-🎩">0</span></button>
+        <button class="react-btn" onclick="react('mastermind','👀')"><span class="r-emoji">👀</span><span class="r-count" id="r-mastermind-👀">0</span></button>
+        <button class="react-btn" onclick="react('mastermind','🔮')"><span class="r-emoji">🔮</span><span class="r-count" id="r-mastermind-🔮">0</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Walk to Caesars — Connector -->
+  <div class="connector reveal" id="evt-walk" data-start="19:30" data-end="20:00">
+    <div class="connector-dot"></div>
+    <div class="connector-line">
+      <span class="connector-time">7:30 PM</span>
+      <span class="connector-arrow">→</span>
+      <span class="connector-text">Walk across the street to Caesars Palace</span>
+    </div>
+  </div>
+
+  <!-- ★ DINNER — HIGHLIGHT -->
+  <div class="hl-card reveal" id="evt-dinner" data-start="20:00" data-end="22:00">
+    <div class="hl-banner dinner-bg">
+      <div class="hl-banner-content">
+        <span class="live-badge now-badge" data-live="dinner">Happening Now</span>
+        <span class="live-badge next-badge" data-live-next="dinner">Up Next</span>
+        <span class="live-badge done-badge" data-live-done="dinner">Done</span>
+        <div class="hl-featured-badge">Highlight</div>
+        <div class="hl-time">8:00 — 10:00 PM</div>
+        <div class="hl-title">Private Dinner at Stanton Social Prime</div>
+      </div>
+    </div>
+    <div class="hl-body">
+      <div class="hl-desc">Bold Italian dishes, shared plates, and great conversation — a private dinner for the full Rivo crew at one of Caesars Palace's best restaurants. This is where we celebrate.</div>
+      <div class="hl-actions">
+        <a href="https://www.caesars.com/caesars-palace/restaurants/stanton-social-italian" target="_blank" class="hl-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Stanton Social Prime
+        </a>
+      </div>
+      <div class="reactions">
+        <span class="reactions-label">React:</span>
+        <button class="react-btn" onclick="react('dinner','🍷')"><span class="r-emoji">🍷</span><span class="r-count" id="r-dinner-🍷">0</span></button>
+        <button class="react-btn" onclick="react('dinner','🤤')"><span class="r-emoji">🤤</span><span class="r-count" id="r-dinner-🤤">0</span></button>
+        <button class="react-btn" onclick="react('dinner','🥂')"><span class="r-emoji">🥂</span><span class="r-count" id="r-dinner-🥂">0</span></button>
+        <button class="react-btn" onclick="react('dinner','❤️')"><span class="r-emoji">❤️</span><span class="r-count" id="r-dinner-❤️">0</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ LATE NIGHT ═══════ -->
+  <div class="section-label reveal"><div class="line"></div><span>🌃 Late Night</span><div class="line"></div></div>
+
+  <div class="std-card reveal" id="evt-night" data-start="22:00" data-end="23:59" style="border-left: 3px solid #9b59b6;">
+    <span class="live-badge now-badge" data-live="night">Happening Now</span>
+    <div class="std-head">
+      <span class="std-icon">🎰</span>
+      <div class="std-meta">
+        <div class="std-time">10:00 PM Onward</div>
+        <div class="std-title">The Night is Yours</div>
+      </div>
+    </div>
+    <div class="std-desc">Sleep, gambling, old Vegas, late-night eats — it's all on the table. Make it a night to remember.</div>
+  </div>
+
+  <!-- ════════ PHOTO WALL ════════ -->
+  <div class="section-label reveal"><div class="line"></div><span>📸 Photo Wall</span><div class="line"></div></div>
+
+  <div class="photo-wall reveal" id="photo-wall">
+    <h3>Share Your Moments</h3>
+    <p>Tap a slot to upload your best shots from the day</p>
+    <div class="photo-grid" id="photo-grid">
+      <!-- slots generated by JS -->
+    </div>
+  </div>
+
+  <!-- ════════ COMMENT WALL ════════ -->
+  <div class="comment-wall reveal" id="comment-wall">
+    <h3>Hype Wall</h3>
+    <p>Drop a message, a prediction, or just your excitement level</p>
+    <div class="comment-input-row">
+      <input class="comment-input" id="comment-input" placeholder="LFG Vegas!! 🎲" maxlength="280">
+      <button class="comment-send" id="comment-send" onclick="postComment()">Post</button>
+    </div>
+    <div class="comments-list" id="comments-list">
+      <div class="no-comments" id="no-comments">Be the first to post! 🎉</div>
+    </div>
+  </div>
+
+  <!-- ────── FOOTER ────── -->
+  <div class="footer reveal">
+    <div class="footer-icon">🎲</div>
+    <h3>See You in Vegas</h3>
+    <p>One incredible day. Let's make it count.</p>
+    <div class="footer-brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 28" fill="currentColor">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M16.698 7.887C14.654 7.887 13.204 6.34 13.204 4.462 13.204 2.547 14.654 1 16.698 1c2.044 0 3.531 1.547 3.531 3.462 0 1.878-1.487 3.425-3.531 3.425ZM51.075 27c-6.171 0-9.962-3.94-9.962-9.354 0-5.414 3.791-9.354 9.962-9.354 6.133 0 9.925 3.94 9.925 9.354 0 5.414-3.792 9.354-9.925 9.354Zm0-4.751c2.676 0 4.275-1.915 4.275-4.603 0-2.689-1.599-4.603-4.275-4.603-2.713 0-4.275 1.914-4.275 4.603 0 2.688 1.562 4.603 4.275 4.603ZM34.124 26.521h-5.13L21.263 8.77h6.282l4.015 11.159 4.014-11.159h6.319l-7.769 17.751ZM13.873 26.521h5.65V8.77l-5.65 3.72v14.031ZM5.687 26.521H0V8.77h5.687v3.72c.632-2.652 2.751-4.014 4.944-4.014.67 0 1.041.037 1.487.147v5.23c-.669-.073-1.004-.11-1.71-.11-3.085 0-4.721 1.989-4.721 5.929v6.849Z"/>
+      </svg>
+      <span>Team 2026</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   DATA
+   ═══════════════════════════════════════ */
+const EVENT_DATE = '2026-03-26';
+const EVENTS = [
+  { id: 'breakfast', start: '09:15', end: '10:00', title: 'Breakfast Burritos', isHighlight: false },
+  { id: 'buggies', start: '10:00', end: '13:30', title: 'Dune Buggy Adventures', isHighlight: true },
+  { id: 'return', start: '13:30', end: '13:30', title: 'Return to Mandalay Bay', isHighlight: false, isConnector: true },
+  { id: 'free', start: '13:30', end: '16:30', title: 'Free Time', isHighlight: false },
+  { id: 'drinks', start: '16:30', end: '17:30', title: 'Franklin Lounge Drinks', isHighlight: false },
+  { id: 'limo', start: '17:30', end: '18:00', title: 'Limo to Harrah\'s', isHighlight: false, isConnector: true },
+  { id: 'mastermind', start: '18:00', end: '19:30', title: 'Mastermind Show', isHighlight: true },
+  { id: 'walk', start: '19:30', end: '20:00', title: 'Walk to Caesars', isHighlight: false, isConnector: true },
+  { id: 'dinner', start: '20:00', end: '22:00', title: 'Private Dinner', isHighlight: true },
+  { id: 'night', start: '22:00', end: '23:59', title: 'The Night is Yours', isHighlight: false },
+];
+
+/* ═══════════════════════════════════════
+   CONFETTI
+   ═══════════════════════════════════════ */
+(function launchConfetti() {
+  if (localStorage.getItem('rivo-confetti-seen')) return;
+  localStorage.setItem('rivo-confetti-seen', '1');
+  const container = document.getElementById('confetti');
+  const colors = ['#C1EC4C', '#7B5EA7', '#E84393', '#FF6B3D', '#00C9FF', '#FFD700', '#ffffff'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const size = Math.random() * 8 + 4;
+    const isCircle = Math.random() > 0.5;
+    piece.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${size}px;
+      height: ${isCircle ? size : size * 2.5}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      border-radius: ${isCircle ? '50%' : '2px'};
+      --fall-dur: ${Math.random() * 2 + 2}s;
+      --delay: ${Math.random() * 0.8}s;
+      --rot: ${Math.random() * 1080 - 540}deg;
+    `;
+    container.appendChild(piece);
+  }
+  setTimeout(() => container.remove(), 4000);
+})();
+
+/* ═══════════════════════════════════════
+   COUNTDOWN
+   ═══════════════════════════════════════ */
+(function countdown() {
+  const target = new Date('2026-03-26T09:15:00-07:00').getTime();
+  function tick() {
+    let diff = Math.max(0, target - Date.now());
+    const d = Math.floor(diff / 864e5); diff %= 864e5;
+    const h = Math.floor(diff / 36e5); diff %= 36e5;
+    const m = Math.floor(diff / 6e4); diff %= 6e4;
+    const s = Math.floor(diff / 1e3);
+    document.getElementById('cd-d').textContent = d;
+    document.getElementById('cd-h').textContent = h;
+    document.getElementById('cd-m').textContent = m;
+    document.getElementById('cd-s').textContent = s;
+    if (d === 0 && h === 0 && m === 0 && s === 0) {
+      document.getElementById('countdown-section').style.display = 'none';
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+/* ═══════════════════════════════════════
+   LIVE MODE
+   ═══════════════════════════════════════ */
+function updateLiveMode() {
+  const now = new Date();
+  const dateStr = now.toISOString().slice(0, 10);
+
+  // Check if it's the event day (use local date)
+  const localDate = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const isLive = localDate === EVENT_DATE;
+
+  if (!isLive) return;
+
+  // Hide countdown on event day
+  document.getElementById('countdown-section').style.display = 'none';
+
+  const hhmm = now.getHours() * 60 + now.getMinutes();
+  const dayStart = 9 * 60 + 15;  // 09:15
+  const dayEnd = 24 * 60;         // midnight
+  const progress = Math.min(100, Math.max(0, (hhmm - dayStart) / (dayEnd - dayStart) * 100));
+  document.getElementById('progress-fill').style.width = progress + '%';
+
+  let currentEvent = null;
+  let nextEvent = null;
+
+  EVENTS.forEach(evt => {
+    const [sh, sm] = evt.start.split(':').map(Number);
+    const [eh, em] = evt.end.split(':').map(Number);
+    const startMin = sh * 60 + sm;
+    const endMin = eh * 60 + em;
+    const el = document.getElementById('evt-' + evt.id);
+    if (!el) return;
+
+    // Reset states
+    el.classList.remove('event-done', 'event-now');
+    el.querySelectorAll('.live-badge').forEach(b => b.classList.remove('visible'));
+
+    if (hhmm >= endMin && !evt.isConnector) {
+      el.classList.add('event-done');
+      const doneBadge = el.querySelector('[data-live-done="'+evt.id+'"]');
+      if (doneBadge) doneBadge.classList.add('visible');
+    } else if (hhmm >= startMin && hhmm < endMin) {
+      currentEvent = evt;
+      el.classList.add('event-now');
+      const nowBadge = el.querySelector('[data-live="'+evt.id+'"]');
+      if (nowBadge) nowBadge.classList.add('visible');
+    } else if (hhmm < startMin && !nextEvent && !evt.isConnector) {
+      nextEvent = evt;
+      const nextBadge = el.querySelector('[data-live-next="'+evt.id+'"]');
+      if (nextBadge) nextBadge.classList.add('visible');
+    }
+  });
+
+  // Update sticky bar
+  const bar = document.getElementById('up-next-bar');
+  const badge = document.getElementById('up-next-badge');
+  const title = document.getElementById('up-next-title');
+  const time = document.getElementById('up-next-time');
+
+  if (currentEvent) {
+    bar.classList.add('visible');
+    badge.textContent = 'NOW';
+    badge.className = 'up-next-badge now';
+    title.textContent = currentEvent.title;
+    const [eh, em] = currentEvent.end.split(':').map(Number);
+    const minsLeft = (eh * 60 + em) - hhmm;
+    time.textContent = minsLeft > 0 ? `${minsLeft}m remaining` : '';
+  } else if (nextEvent) {
+    bar.classList.add('visible');
+    badge.textContent = 'UP NEXT';
+    badge.className = 'up-next-badge';
+    title.textContent = nextEvent.title;
+    const [sh, sm] = nextEvent.start.split(':').map(Number);
+    const minsUntil = (sh * 60 + sm) - hhmm;
+    if (minsUntil > 60) {
+      const hrs = Math.floor(minsUntil / 60);
+      const mins = minsUntil % 60;
+      time.textContent = `in ${hrs}h ${mins}m`;
+    } else {
+      time.textContent = `in ${minsUntil}m`;
+    }
+  } else {
+    bar.classList.remove('visible');
+  }
+}
+updateLiveMode();
+setInterval(updateLiveMode, 30000);
+
+/* ═══════════════════════════════════════
+   NAV DOTS
+   ═══════════════════════════════════════ */
+(function buildNavDots() {
+  const nav = document.getElementById('nav-dots');
+  EVENTS.forEach(evt => {
+    if (evt.isConnector) return;
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (evt.isHighlight ? ' highlight' : '');
+    dot.title = evt.title;
+    dot.onclick = () => {
+      const el = document.getElementById('evt-' + evt.id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    nav.appendChild(dot);
+  });
+})();
+
+// Active dot tracking
+const navDots = document.querySelectorAll('.nav-dot');
+const eventEls = EVENTS.filter(e => !e.isConnector).map(e => document.getElementById('evt-' + e.id));
+const dotObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const idx = eventEls.indexOf(entry.target);
+      navDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+  });
+}, { threshold: 0.4 });
+eventEls.forEach(el => { if (el) dotObserver.observe(el); });
+
+/* ═══════════════════════════════════════
+   EMOJI REACTIONS
+   ═══════════════════════════════════════ */
+const reactions = JSON.parse(localStorage.getItem('rivo-reactions') || '{}');
+const myReactions = JSON.parse(localStorage.getItem('rivo-my-reactions') || '{}');
+
+function renderReactions() {
+  Object.keys(reactions).forEach(key => {
+    const el = document.getElementById('r-' + key);
+    if (el) el.textContent = reactions[key] || 0;
+  });
+  Object.keys(myReactions).forEach(key => {
+    if (myReactions[key]) {
+      const parts = key.split('-');
+      const btns = document.querySelectorAll('.react-btn');
+      btns.forEach(btn => {
+        const eid = btn.closest('.hl-card')?.id?.replace('evt-','');
+        const emoji = btn.querySelector('.r-emoji')?.textContent;
+        if (eid + '-' + emoji === key) btn.classList.add('active');
+      });
+    }
+  });
+}
+
+function react(eventId, emoji) {
+  const key = eventId + '-' + emoji;
+  if (myReactions[key]) {
+    myReactions[key] = false;
+    reactions[key] = Math.max(0, (reactions[key] || 1) - 1);
+  } else {
+    myReactions[key] = true;
+    reactions[key] = (reactions[key] || 0) + 1;
+  }
+  localStorage.setItem('rivo-reactions', JSON.stringify(reactions));
+  localStorage.setItem('rivo-my-reactions', JSON.stringify(myReactions));
+
+  // Toggle button active state
+  const btns = document.querySelectorAll('.react-btn');
+  btns.forEach(btn => {
+    const eid = btn.closest('.hl-card')?.id?.replace('evt-','');
+    const em = btn.querySelector('.r-emoji')?.textContent;
+    if (eid + '-' + em === key) btn.classList.toggle('active', myReactions[key]);
+  });
+  renderReactions();
+}
+renderReactions();
+
+/* ═══════════════════════════════════════
+   HYPE POLL
+   ═══════════════════════════════════════ */
+const votes = JSON.parse(localStorage.getItem('rivo-votes') || '{"buggies":3,"mastermind":5,"dinner":4,"nightlife":2}');
+const myVote = localStorage.getItem('rivo-my-vote');
+
+function renderVotes() {
+  const btns = document.querySelectorAll('.hype-btn');
+  btns.forEach(btn => {
+    const choice = btn.dataset.choice;
+    btn.querySelector('.votes').textContent = votes[choice] || 0;
+    if (myVote) {
+      btn.classList.toggle('voted', true);
+      btn.querySelector('.votes').style.display = 'block';
+      if (choice === myVote) btn.style.borderColor = 'var(--lime)';
+    }
+  });
+  if (myVote) document.getElementById('hype-note').style.display = 'block';
+}
+
+function castVote(choice) {
+  if (myVote) return;
+  votes[choice] = (votes[choice] || 0) + 1;
+  localStorage.setItem('rivo-votes', JSON.stringify(votes));
+  localStorage.setItem('rivo-my-vote', choice);
+  renderVotes();
+}
+renderVotes();
+
+/* ═══════════════════════════════════════
+   COMMENTS / HYPE WALL
+   ═══════════════════════════════════════ */
+const comments = JSON.parse(localStorage.getItem('rivo-comments') || '[]');
+
+function renderComments() {
+  const list = document.getElementById('comments-list');
+  const noComments = document.getElementById('no-comments');
+
+  if (comments.length === 0) {
+    noComments.style.display = 'block';
+    return;
+  }
+  noComments.style.display = 'none';
+
+  list.innerHTML = '';
+  comments.slice().reverse().forEach(c => {
+    const item = document.createElement('div');
+    item.className = 'comment-item';
+    const avatarEmojis = ['🎲','🎰','🃏','🎪','🌵','🏜️','🎩','🍸','🌮','🔥','💎','🚀','⭐','🎯'];
+    const avatarIdx = c.text.length % avatarEmojis.length;
+    item.innerHTML = `
+      <div class="comment-avatar">${avatarEmojis[avatarIdx]}</div>
+      <div class="comment-body">
+        <span class="comment-name">${c.name || 'Rivo Team'}</span>
+        <span class="comment-time-stamp">${c.time}</span>
+        <div class="comment-text">${escapeHtml(c.text)}</div>
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function postComment() {
+  const input = document.getElementById('comment-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const name = localStorage.getItem('rivo-comment-name');
+  if (!name) {
+    const n = prompt('What\'s your name?');
+    if (!n) return;
+    localStorage.setItem('rivo-comment-name', n.trim());
+  }
+
+  const now = new Date();
+  const timeStr = now.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+  comments.push({
+    name: localStorage.getItem('rivo-comment-name'),
+    text: text,
+    time: timeStr
+  });
+  localStorage.setItem('rivo-comments', JSON.stringify(comments));
+  input.value = '';
+  renderComments();
+}
+
+document.getElementById('comment-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') postComment();
+});
+renderComments();
+
+/* ═══════════════════════════════════════
+   PHOTO WALL
+   ═══════════════════════════════════════ */
+const NUM_PHOTOS = 9;
+const photos = JSON.parse(localStorage.getItem('rivo-photos') || '[]');
+
+function buildPhotoGrid() {
+  const grid = document.getElementById('photo-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < NUM_PHOTOS; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'photo-slot';
+    slot.dataset.idx = i;
+
+    if (photos[i]) {
+      slot.innerHTML = `<img src="${photos[i]}" alt="Photo ${i+1}"><button class="remove-btn" onclick="removePhoto(${i})">&times;</button>`;
+    } else {
+      slot.innerHTML = `<div class="placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span>Add</span></div>`;
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.className = 'photo-input';
+      input.onchange = (e) => handlePhoto(e, i);
+      slot.appendChild(input);
+      slot.onclick = () => input.click();
+    }
+    grid.appendChild(slot);
+  }
+}
+
+function handlePhoto(e, idx) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    // Resize to save localStorage space
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const max = 400;
+      let w = img.width, h = img.height;
+      if (w > max || h > max) {
+        if (w > h) { h = h * max / w; w = max; }
+        else { w = w * max / h; h = max; }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      photos[idx] = canvas.toDataURL('image/jpeg', 0.7);
+      localStorage.setItem('rivo-photos', JSON.stringify(photos));
+      buildPhotoGrid();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(idx) {
+  event.stopPropagation();
+  photos[idx] = null;
+  localStorage.setItem('rivo-photos', JSON.stringify(photos));
+  buildPhotoGrid();
+}
+buildPhotoGrid();
+
+/* ═══════════════════════════════════════
+   SCROLL REVEAL
+   ═══════════════════════════════════════ */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  el.style.transitionDelay = `${Math.min(i * 0.04, 0.3)}s`;
+  revealObserver.observe(el);
+});
+</script>
+</body>
+</html>
