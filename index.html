@@ -111,6 +111,30 @@ body {
 }
 
 /* ═══════════════════════════════════════
+   FLOATING EMOJIS (persistent ambient bg)
+   ═══════════════════════════════════════ */
+.floating-emojis {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.floating-emoji {
+  position: absolute;
+  font-size: var(--fsize, 20px);
+  opacity: 0;
+  animation: floatUp var(--fdur, 12s) linear infinite;
+  animation-delay: var(--fdelay, 0s);
+}
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(100vh) rotate(0deg) scale(0.6); }
+  10% { opacity: var(--fopacity, 0.12); }
+  80% { opacity: var(--fopacity, 0.12); }
+  100% { opacity: 0; transform: translateY(-10vh) rotate(var(--frot, 30deg)) scale(1); }
+}
+
+/* ═══════════════════════════════════════
    CONFETTI (entrance animation)
    ═══════════════════════════════════════ */
 .confetti-container {
@@ -867,6 +891,9 @@ body {
   <span class="up-next-time" id="up-next-time"></span>
 </div>
 
+<!-- Floating emoji background -->
+<div class="floating-emojis" id="floating-emojis"></div>
+
 <!-- Confetti container -->
 <div class="confetti-container" id="confetti"></div>
 
@@ -906,6 +933,14 @@ body {
     </div>
   </div>
 
+  <!-- ────── ADD ALL TO CALENDAR ────── -->
+  <div class="reveal" style="text-align:center; margin: 16px 0 6px;">
+    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Rivo+Fun+Day+%F0%9F%8E%B2+Las+Vegas&dates=20260326T161500Z/20260327T050000Z&details=Full+day+itinerary:%0A%0A9:15+AM+%E2%80%94+Breakfast+Burritos+at+Mandalay+Bay%0A10:00+AM+%E2%80%94+Dune+Buggy+Adventures+(sunbuggy.com/lasvegas)%0A1:30+PM+%E2%80%94+Free+Time%0A4:30+PM+%E2%80%94+Pre-Show+Drinks+at+Franklin+Lounge+(dress+to+impress!)%0A5:30+PM+%E2%80%94+Limo+to+Harrah%27s%0A6:00+PM+%E2%80%94+Mastermind+by+Colin+Cloud%0A7:30+PM+%E2%80%94+Walk+to+Caesars+Palace%0A8:00+PM+%E2%80%94+Private+Dinner+at+Stanton+Social+Prime%0A10:00+PM+%E2%80%94+Late+night+%E2%80%94+your+call!%0A%0AFull+itinerary:+https://lazoffrivo.github.io/rivo-fun-day/&location=Las+Vegas+Strip,+NV" target="_blank" class="hl-cal" style="display:inline-flex; padding: 10px 20px; font-size: 13px; border-radius: 10px; border-color: var(--border-lime); background: var(--lime-dim);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Add Full Day to Google Calendar
+    </a>
+  </div>
+
   <!-- ────── HYPE POLL ────── -->
   <div class="hype-poll reveal" id="hype-poll">
     <h3>What are you most hyped for?</h3>
@@ -935,6 +970,10 @@ body {
       </div>
     </div>
     <div class="std-desc">Fuel up at the hotel entrance. Burritos, coffee, and good vibes to kick off the day.</div>
+    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Rivo+Fun+Day+%E2%80%94+Breakfast+Burritos&dates=20260326T161500Z/20260326T170000Z&details=Breakfast+burritos+at+the+entrance+of+Mandalay+Bay+%F0%9F%8C%AE&location=Mandalay+Bay+Resort,+3950+S+Las+Vegas+Blvd,+Las+Vegas,+NV" target="_blank" class="std-link" style="margin-left:36px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Add to Calendar
+    </a>
   </div>
 
   <!-- ★ DUNE BUGGIES — HIGHLIGHT -->
@@ -955,6 +994,10 @@ body {
         <a href="https://www.sunbuggy.com/lasvegas" target="_blank" class="hl-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Sun Buggy Off Road
+        </a>
+        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Rivo+Fun+Day+%E2%80%94+Dune+Buggy+Adventures&dates=20260326T170000Z/20260326T203000Z&details=Pick+up+at+Beach+Access+Parking+Lot+(lower+floor)+for+Dune+Buggy+Adventures!+%F0%9F%8F%9C%EF%B8%8F%0A%0ASun+Buggy:+https://www.sunbuggy.com/lasvegas&location=Mandalay+Bay+Beach+Access+Parking+Lot,+Las+Vegas,+NV" target="_blank" class="hl-cal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Add to Calendar
         </a>
       </div>
       <div class="reactions">
@@ -1011,6 +1054,10 @@ body {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       Franklin Lounge at W Las Vegas
     </a>
+    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Rivo+Fun+Day+%E2%80%94+Pre-Show+Drinks+at+Franklin+Lounge&dates=20260326T233000Z/20260327T003000Z&details=Craft+cocktails+at+the+W+Hotel+Lounge+(next+to+W+Hotel+elevators).+Dress+to+impress!+%F0%9F%8D%B8%0A%0AFranklin+Lounge:+https://wlasvegas.mgmresorts.com/en/nightlife/franklin.html&location=Franklin+Lounge,+W+Las+Vegas,+2535+S+Las+Vegas+Blvd,+Las+Vegas,+NV" target="_blank" class="std-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Add to Calendar
+    </a>
   </div>
 
   <!-- Limo — Connector -->
@@ -1044,6 +1091,10 @@ body {
         <a href="https://www.caesars.com/harrahs-las-vegas/shows/colin-cloud" target="_blank" class="hl-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Mastermind Show
+        </a>
+        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Rivo+Fun+Day+%E2%80%94+Mastermind+by+Colin+Cloud&dates=20260327T010000Z/20260327T023000Z&details=Mind-reading,+magic,+and+deduction+at+Harrah%27s+Las+Vegas+%F0%9F%8E%A9%0A%0AShow:+https://www.caesars.com/harrahs-las-vegas/shows/colin-cloud&location=Harrah%27s+Las+Vegas,+3475+S+Las+Vegas+Blvd,+Las+Vegas,+NV" target="_blank" class="hl-cal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Add to Calendar
         </a>
       </div>
       <div class="reactions">
@@ -1084,6 +1135,10 @@ body {
         <a href="https://www.caesars.com/caesars-palace/restaurants/stanton-social-italian" target="_blank" class="hl-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Stanton Social Prime
+        </a>
+        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Rivo+Fun+Day+%E2%80%94+Private+Dinner+at+Stanton+Social+Prime&dates=20260327T030000Z/20260327T050000Z&details=Private+dinner+for+the+Rivo+crew+at+Stanton+Social+Prime+%F0%9F%A5%A9%0A%0ARestaurant:+https://www.caesars.com/caesars-palace/restaurants/stanton-social-italian&location=Stanton+Social+Prime,+Caesars+Palace,+3570+S+Las+Vegas+Blvd,+Las+Vegas,+NV" target="_blank" class="hl-cal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Add to Calendar
         </a>
       </div>
       <div class="reactions">
@@ -1171,12 +1226,13 @@ const EVENTS = [
 /* ═══════════════════════════════════════
    CONFETTI
    ═══════════════════════════════════════ */
+// Entrance confetti burst
 (function launchConfetti() {
-  if (localStorage.getItem('rivo-confetti-seen')) return;
-  localStorage.setItem('rivo-confetti-seen', '1');
+  if (localStorage.getItem('rivo-confetti-seen-v2')) return;
+  localStorage.setItem('rivo-confetti-seen-v2', '1');
   const container = document.getElementById('confetti');
   const colors = ['#C1EC4C', '#7B5EA7', '#E84393', '#FF6B3D', '#00C9FF', '#FFD700', '#ffffff'];
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 80; i++) {
     const piece = document.createElement('div');
     piece.className = 'confetti-piece';
     const size = Math.random() * 8 + 4;
@@ -1187,13 +1243,48 @@ const EVENTS = [
       height: ${isCircle ? size : size * 2.5}px;
       background: ${colors[Math.floor(Math.random() * colors.length)]};
       border-radius: ${isCircle ? '50%' : '2px'};
-      --fall-dur: ${Math.random() * 2 + 2}s;
-      --delay: ${Math.random() * 0.8}s;
+      --fall-dur: ${Math.random() * 2.5 + 2}s;
+      --delay: ${Math.random() * 1}s;
       --rot: ${Math.random() * 1080 - 540}deg;
     `;
     container.appendChild(piece);
   }
-  setTimeout(() => container.remove(), 4000);
+  setTimeout(() => container.remove(), 5000);
+})();
+
+/* ═══════════════════════════════════════
+   FLOATING EMOJIS (persistent)
+   ═══════════════════════════════════════ */
+(function floatingEmojis() {
+  const container = document.getElementById('floating-emojis');
+  // Curated to match the actual itinerary activities
+  const emojis = [
+    '🏜️', '🏜️', '🏎️',  // Dune buggies
+    '🎩', '🔮', '🃏',     // Mastermind magic show
+    '🥩', '🍷', '🥂',     // Dinner & drinks
+    '🍸', '🍸',            // Franklin Lounge cocktails
+    '🎰', '🎲', '💎',     // Vegas nightlife
+    '♠️', '♥️', '♦️', '♣️', // Card suits
+    '🌵', '☀️',            // Desert vibes
+    '🌮',                  // Breakfast burritos
+    '✨', '🔥',            // Energy
+  ];
+  const count = 30;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'floating-emoji';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    const dur = Math.random() * 14 + 10;
+    el.style.cssText = `
+      left: ${Math.random() * 92 + 4}%;
+      --fsize: ${Math.random() * 18 + 22}px;
+      --fdur: ${dur}s;
+      --fdelay: ${Math.random() * dur}s;
+      --fopacity: ${Math.random() * 0.2 + 0.3};
+      --frot: ${Math.random() * 60 - 30}deg;
+    `;
+    container.appendChild(el);
+  }
 })();
 
 /* ═══════════════════════════════════════
